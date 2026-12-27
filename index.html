@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>मेरी फ़ाइलें</title>
+<title>My Files</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#4b3fd0">
-<meta name="claude:search" content="A Hindi file keeper app for game projects. Add files or write notes, sort them into games, images and documents, view them and save them back to the phone.">
+<meta name="claude:search" content="A file keeper app for game projects. Add files or write notes, sort them into games, images and documents, view them and save them back to the phone.">
 <style>
 :root{--bg:#f2f4ff;--card:#fff;--text:#181a35;--line:#c9cdec;--acc:#4b3fd0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0a24;--card:#1a1744;--text:#eef0ff;--line:#3a3580;--acc:#8b7fff;color-scheme:dark}}
@@ -28,28 +28,28 @@ input[type=text]{width:100%}
 </style>
 </head>
 <body>
-<h1>मेरी फ़ाइलें</h1>
+<h1>My Files</h1>
 <div class="row">
-  <label class="add main">फ़ाइल जोड़ें<input id="pick" type="file" multiple hidden></label>
-  <button id="note">नोट लिखें</button>
+  <label class="add main">Add file<input id="pick" type="file" multiple hidden></label>
+  <button id="note">Write note</button>
 </div>
 <div id="editor" hidden>
-  <input id="name" type="text" placeholder="नोट का नाम">
-  <textarea id="body" placeholder="यहाँ लिखें..."></textarea>
-  <div class="row"><button id="ok" class="main">सेव करें</button><button id="cancel">रद्द करें</button></div>
+  <input id="name" type="text" placeholder="Note name">
+  <textarea id="body" placeholder="Write here..."></textarea>
+  <div class="row"><button id="ok" class="main">Save</button><button id="cancel">Cancel</button></div>
 </div>
-<select id="filter" style="width:100%"><option>सभी</option><option>गेम</option><option>फ़ोटो</option><option>डॉक्यूमेंट</option><option>अन्य</option></select>
-<div class="row"><input id="find" type="text" placeholder="नाम से खोजें"></div>
-<div class="row"><button id="backup">पूरा बैकअप लें</button><label class="add">बैकअप वापस लाएँ<input id="restore" type="file" accept=".json" hidden></label></div>
+<select id="filter" style="width:100%"><option>All</option><option>Game</option><option>Photo</option><option>Document</option><option>Other</option></select>
+<div class="row"><input id="find" type="text" placeholder="Search by name"></div>
+<div class="row"><button id="backup">Full backup</button><label class="add">Restore backup<input id="restore" type="file" accept=".json" hidden></label></div>
 <p id="msg" aria-live="polite"></p>
 <div id="view"></div>
 <div id="list"></div>
-<p>फ़ाइलें सिर्फ़ इसी ब्राउज़र या ऐप में रहती हैं। ज़रूरी फ़ाइलों का बैकअप Google Drive में रखें। पासवर्ड या OTP यहाँ न लिखें।</p>
+<p>Files stay only in this browser or app. Keep a backup of important files in Google Drive. Do not write passwords or OTPs here.</p>
 <script>
 const $=id=>document.getElementById(id);
 let db,downloads=null;
 const say=t=>$('msg').textContent=t;
-const kind=n=>/\.(html?|zip|js)$/i.test(n)?'गेम':/\.(png|jpe?g|gif|webp)$/i.test(n)?'फ़ोटो':/\.(txt|md|pdf|docx?)$/i.test(n)?'डॉक्यूमेंट':'अन्य';
+const kind=n=>/\.(html?|zip|js)$/i.test(n)?'Game':/\.(png|jpe?g|gif|webp)$/i.test(n)?'Photo':/\.(txt|md|pdf|docx?)$/i.test(n)?'Document':'Other';
 const store=mode=>db.transaction('f',mode).objectStore('f');
 
 function el(tag,text,fn){const e=document.createElement(tag);if(text)e.textContent=text;if(fn)e.onclick=fn;return e}
@@ -58,8 +58,8 @@ function add(name,blob){
   return new Promise(res=>{
     const t=db.transaction('f','readwrite');
     t.objectStore('f').add({name,blob});
-    t.oncomplete=()=>{say('सेव हो गया: '+name);res()};
-    t.onerror=t.onabort=()=>{say('सेव नहीं हो पाया। फ़ोन में जगह देखें।');res()};
+    t.oncomplete=()=>{say('Saved: '+name);res()};
+    t.onerror=t.onabort=()=>{say('Could not save. Check phone storage.');res()};
   });
 }
 
@@ -69,18 +69,18 @@ function list(){
   q.onsuccess=()=>{
     $('list').textContent='';
     const f=$('filter').value;
-    const items=q.result.filter(x=>(f==='सभी'||kind(x.name)===f)&&x.name.toLowerCase().includes($('find').value.trim().toLowerCase())).reverse();
-    if(!items.length)$('list').appendChild(el('p','अभी यहाँ कोई फ़ाइल नहीं है। ऊपर से फ़ाइल जोड़ें।'));
+    const items=q.result.filter(x=>(f==='All'||kind(x.name)===f)&&x.name.toLowerCase().includes($('find').value.trim().toLowerCase())).reverse();
+    if(!items.length)$('list').appendChild(el('p','No files here yet. Add a file from above.'));
     items.forEach(x=>{
       const d=el('div');d.className='item';
       const r=el('div');r.className='row';
-      r.appendChild(el('button','खोलें',()=>open(x)));
-      r.appendChild(el('button','फ़ोन में सेव',async()=>{
+      r.appendChild(el('button','Open',()=>open(x)));
+      r.appendChild(el('button','Save to phone',async()=>{
         save(x.name,x.blob)
       }));
       let sure=false;
-      const del=el('button','हटाएँ',()=>{
-        if(!sure){sure=true;del.textContent='पक्का हटाएँ?';return}
+      const del=el('button','Delete',()=>{
+        if(!sure){sure=true;del.textContent='Really delete?';return}
         const t=store('readwrite');t.delete(x.id);t.transaction.oncomplete=()=>{$('view').textContent='';list()};
       });
       r.appendChild(del);
@@ -94,8 +94,8 @@ async function save(name,data){
   try{
     if(downloads)await downloads.save({filename:name,data});
     else{const a=el('a');a.href=URL.createObjectURL(data);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-    say('डाउनलोड भेज दिया गया। Downloads फ़ोल्डर में देखें।');
-  }catch(e){say('यह फ़ाइल डाउनलोड नहीं हो पाई।')}
+    say('Download sent. Check the Downloads folder.');
+  }catch(e){say('This file could not be downloaded.')}
 }
 $('find').oninput=list;
 $('backup').onclick=()=>{
@@ -104,7 +104,7 @@ $('backup').onclick=()=>{
   q.onsuccess=async()=>{
     const all=[];
     for(const x of q.result)all.push({name:x.name,data:await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(x.blob)})});
-    if(!all.length)return say('बैकअप के लिए कोई फ़ाइल नहीं है।');
+    if(!all.length)return say('There are no files to back up.');
     save('meri-files-backup.json',new Blob([JSON.stringify(all)],{type:'application/json'}));
   };
 };
@@ -117,18 +117,18 @@ $('restore').onchange=async e=>{
       const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
       await add(x.name,new Blob([bytes],{type:head.slice(5).split(';')[0]}));
     }
-    list();say('बैकअप वापस आ गया।');
-  }catch(err){say('यह सही बैकअप फ़ाइल नहीं है।')}
+    list();say('Backup restored.');
+  }catch(err){say('This is not a valid backup file.')}
 };
 let url;
 async function open(x){
   const v=$('view');v.textContent='';
   if(url)URL.revokeObjectURL(url);
-  v.appendChild(el('button','बंद करें',()=>v.textContent=''));
-  if(kind(x.name)==='फ़ोटो'){const i=el('img');i.alt=x.name;url=URL.createObjectURL(x.blob);i.src=url;v.appendChild(i)}
+  v.appendChild(el('button','Close',()=>v.textContent=''));
+  if(kind(x.name)==='Photo'){const i=el('img');i.alt=x.name;url=URL.createObjectURL(x.blob);i.src=url;v.appendChild(i)}
   else if(/\.html?$/i.test(x.name)){const i=el('iframe');i.sandbox='allow-scripts';i.srcdoc=await x.blob.text();v.appendChild(i)}
   else if(/\.(txt|md|js)$/i.test(x.name))v.appendChild(el('pre',await x.blob.text()));
-  else v.appendChild(el('p','इस तरह की फ़ाइल यहाँ नहीं खुलती।'));
+  else v.appendChild(el('p','This type of file cannot be opened here.'));
   v.scrollIntoView();
 }
 
@@ -141,7 +141,7 @@ $('note').onclick=()=>$('editor').hidden=false;
 $('cancel').onclick=()=>$('editor').hidden=true;
 $('ok').onclick=async()=>{
   if(!db)return;
-  const n=$('name').value.trim()||'नोट';
+  const n=$('name').value.trim()||'note';
   await add(n+'.txt',new Blob([$('body').value],{type:'text/plain'}));
   $('name').value=$('body').value='';$('editor').hidden=true;list();
 };
@@ -151,8 +151,8 @@ try{
   const req=indexedDB.open('meriFiles',1);
   req.onupgradeneeded=()=>req.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});
   req.onsuccess=()=>{db=req.result;list()};
-  req.onerror=()=>say('इस ब्राउज़र में फ़ाइल सेव नहीं हो सकती।');
-}catch(e){say('इस ब्राउज़र में फ़ाइल सेव नहीं हो सकती।')}
+  req.onerror=()=>say('This browser cannot save files.');
+}catch(e){say('This browser cannot save files.')}
 if(typeof window.claude?.use==='function')window.claude.use('downloads').then(d=>{downloads=d;list()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

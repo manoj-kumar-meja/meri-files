@@ -1,1 +1,1 @@
-{"name":"मेरी फ़ाइलें","short_name":"मेरी फ़ाइलें","start_url":"./","scope":"./","display":"standalone","background_color":"#0c0a24","theme_color":"#4b3fd0","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{"name":"My Files","short_name":"My Files","start_url":"./","scope":"./","display":"standalone","background_color":"#0c0a24","theme_color":"#4b3fd0","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
